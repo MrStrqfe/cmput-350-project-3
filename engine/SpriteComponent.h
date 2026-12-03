@@ -18,7 +18,8 @@ public:
     bool worldSpace;    // If false, this sprite is drawn in screen space instead of world space
     int layer;          // lower layers are drawn first
     sf::Shader* shader = nullptr;       // nullptr = plain texture
-    sf::Color tint = sf::Color::White;  // vertex colour; shaders can read it as gl_Color
+    sf::Color tint = sf::Color::White;  // vertex colour; shaders can read it as gl_Color.
+                                        // With dissolve.frag, tint.a is how intact the sprite is, not its transparency
     bool flipX = false;                 // mirror left-right
 };
 

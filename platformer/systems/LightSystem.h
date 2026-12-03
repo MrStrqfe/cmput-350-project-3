@@ -11,6 +11,26 @@
 #include "SpriteComponent.h"
 #include "SystemManager.h"
 
+// Every light in the scene, centred on its sprite (or at its location if it has none)
+// Replaces what was in out
+inline void CollectLights(ECSEngine::EntityManager<COMPONENTS>& entities, std::vector<LightSample>& out) {
+    out.clear();
+    auto& lights = entities.GetComponentStorage<LightComponent>();
+    for (std::size_t i = 0; i < lights.mStorage.size(); ++i) {
+        const ECSEngine::EntityID id = lights.mOwner[i];
+        if (!lights.mValid[i] || !entities.HasComponent<ECSEngine::LocationComponent>(id)) {
+            continue;
+        }
+        ECSEngine::Point2D center = entities.GetComponent<ECSEngine::LocationComponent>(id).loc;
+        if (entities.HasComponent<ECSEngine::SpriteComponent>(id)) {
+            const ECSEngine::Rect& bounds = entities.GetComponent<ECSEngine::SpriteComponent>(id).bounds;
+            center.x += bounds.topLeft.x + bounds.width / 2.0f;
+            center.y += bounds.topLeft.y + bounds.height / 2.0f;
+        }
+        out.push_back({center, lights.mStorage[i].radius, lights.mStorage[i].flicker});
+    }
+}
+
 // Sends the lights nearest the camera (at most 16) to this scene's "lighting"
 // shader, in the shader's pixels. Runs after the camera moves and before the
 // SpriteSystem draws. It is a draw system so a paused scene's lights still line
@@ -33,24 +53,7 @@ public:
         auto& entities = scene->GetEntityManager();
         auto& windowManager = scene->GetWindowManager();
 
-        // Every light, centred on its sprite (or at its location if it has none)
-        mLights.clear();
-        auto& lights = entities.GetComponentStorage<LightComponent>();
-
-        for (std::size_t i = 0; i < lights.mStorage.size(); ++i) {
-            const ECSEngine::EntityID id = lights.mOwner[i];
-            if (!lights.mValid[i] || !entities.HasComponent<ECSEngine::LocationComponent>(id)) {
-                continue;
-            }
-            ECSEngine::Point2D center = entities.GetComponent<ECSEngine::LocationComponent>(id).loc;
-
-            if (entities.HasComponent<ECSEngine::SpriteComponent>(id)) {
-                const ECSEngine::Rect& bounds = entities.GetComponent<ECSEngine::SpriteComponent>(id).bounds;
-                center.x += bounds.topLeft.x + bounds.width / 2.0f;
-                center.y += bounds.topLeft.y + bounds.height / 2.0f;
-            }
-            mLights.push_back({center, lights.mStorage[i].radius, lights.mStorage[i].flicker});
-        }
+        CollectLights(entities, mLights);
         NearestLights(mLights, windowManager.GetWorldCenter());
 
         // World units to gl_FragCoord pixels (origin bottom-left)

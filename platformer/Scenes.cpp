@@ -27,6 +27,7 @@
 #include "systems/BrazierSystem.h"
 #include "systems/GoalSystem.h"
 #include "systems/PickupSystem.h"
+#include "systems/ShadowSystem.h"
 
 // Builds the four scenes. Menu screens use a fixed kUiWidth x kUiHeight view,
 // so they scale with the window (bonus 2); gameplay uses the camera.
@@ -156,6 +157,29 @@ ECSEngine::EntityID AddTorch(EngineViewT& engine, Scene& scene, ECSEngine::Point
     return AddSprite(scene, sprite, at, size, size, kLayerWorld);
 }
 
+const std::string kEnemySheet = "spritesheet-enemies-default.png";
+
+// The purple floater in column 6 of the enemy sheet, bobbing through its 3 frames
+AnimationComponent MakeShadowAnimation(ECSEngine::SpriteManager& sprites) {
+    auto frame = [&](float row) {
+        return sprites.RegisterTexture(gResourcePath + kEnemySheet, {{384.0f, 64.0f * row}, 64.0f, 64.0f});
+    };
+    AnimationComponent anim;
+    anim.clips[kAnimIdle] = {frame(0), frame(1), frame(2), frame(1)};
+    anim.ticksPerFrame = 12;
+    return anim;
+}
+
+// A shadow creature, drawn with the dissolve shader
+void AddShadow(EngineViewT& engine, Scene& scene, ECSEngine::Point2D at, sf::Shader* dissolve) {
+    const AnimationComponent anim = MakeShadowAnimation(engine.GetSpriteManager());
+    const ECSEngine::EntityID id = AddSprite(scene, anim.clips[kAnimIdle][0], at, 64.0f, 64.0f, kLayerWorld);
+    auto& entities = scene.GetEntityManager();
+    entities.GetComponent<ECSEngine::SpriteComponent>(id).shader = dissolve;
+    entities.AddComponent(id, anim);
+    entities.AddComponent(id, ShadowComponent{});
+}
+
 }  // namespace
 
 std::shared_ptr<Scene> MakeMenuScene(EngineViewT& engine) {
@@ -208,6 +232,8 @@ std::shared_ptr<Scene> MakeGameplayScene(EngineViewT& engine) {
     // lights. The player, HUD and stars don't use it, so they stand out in the dark.
     auto& shaders = scene->GetShaderManager();
     shaders.RegisterShader(gResourcePath + "shaders/lighting.frag", "lighting");
+    shaders.RegisterShader(gResourcePath + "shaders/dissolve.frag", "dissolve");
+    sf::Shader* dissolve = shaders.GetShader("dissolve");
     sf::Shader* lighting = shaders.GetShader("lighting");
 
     // The sky goes on the far wall layer, behind the world.
@@ -218,6 +244,9 @@ std::shared_ptr<Scene> MakeGameplayScene(EngineViewT& engine) {
     AddOilDrop(engine, *scene, {968.0f, 584.0f}, lighting);
     entities.AddComponent(AddTorch(engine, *scene, {1408.0f, 576.0f}, 64.0f), BrazierComponent());
     entities.AddComponent(AddTorch(engine, *scene, {2048.0f, 576.0f}, 128.0f), GoalComponent());
+    AddShadow(engine, *scene, {1200.0f, 540.0f}, dissolve);    // near the start, for testing
+    AddShadow(engine, *scene, {1700.0f, 400.0f}, dissolve);    // inside the pillar, drifts out
+    AddShadow(engine, *scene, {2200.0f, 620.0f}, dissolve);    // guarding the beacon
 
     // One extra star past the first wall, to test wall jumping.
     // It has no MovementComponent, so it floats in place until collected.
@@ -291,6 +320,7 @@ std::shared_ptr<Scene> MakeGameplayScene(EngineViewT& engine) {
     systems.AddSystem(std::make_unique<PickupSystem>());
     systems.AddSystem(std::make_unique<BrazierSystem>(MakeFlameAnimation(sprites)));
     systems.AddSystem(std::make_unique<GoalSystem>(MakeFlameAnimation(sprites)));
+    systems.AddSystem(std::make_unique<ShadowSystem>());
     systems.AddSystem(std::make_unique<ECSEngine::ScoreSystem<COMPONENTS>>());
     systems.AddSystem(std::make_unique<ECSEngine::CameraSystem<COMPONENTS>>());
     systems.AddSystem(std::make_unique<AnimationSystem>());

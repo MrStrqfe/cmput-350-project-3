@@ -12,6 +12,7 @@
 #include "components/BrazierComponent.h"
 #include "components/GoalComponent.h"
 #include "components/PickupComponent.h"
+#include "components/ShadowComponent.h"
 
 // Shared by all game code: the component list, type names, draw layers and keybinds
 
@@ -21,7 +22,7 @@
     ECSEngine::CameraFollower, ECSEngine::InputComponent, ECSEngine::GravityComponent,          \
     ECSEngine::CameraShake, ECSEngine::ScoreComponent, ECSEngine::RespawnComponent,             \
     AnimationComponent, LanternComponent, LightComponent, PickupComponent, BrazierComponent,    \
-    GoalComponent
+    GoalComponent, ShadowComponent
 
 using Engine = ECSEngine::ECSEngine<COMPONENTS>;
 using EngineViewT = ECSEngine::EngineView<COMPONENTS>;
