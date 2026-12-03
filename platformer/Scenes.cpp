@@ -8,6 +8,7 @@
 #include "CameraSystem.h"
 #include "CollisionLateSystem.h"
 #include "CollisionSystem.h"
+#include "Game.h"
 #include "GravitySystem.h"
 #include "InputSystem.h"
 #include "LevelLoader.h"
@@ -15,12 +16,17 @@
 #include "ScoreSystem.h"
 #include "SpawnSystem.h"
 #include "SpriteSystem.h"
+#include "components/BrazierComponent.h"
+#include "components/GoalComponent.h"
 #include "systems/MenuSystem.h"
 #include "systems/PauseSystem.h"
 #include "systems/VictorySystem.h"
 #include "systems/AnimationSystem.h"
 #include "systems/LanternSystem.h"
 #include "systems/LightSystem.h"
+#include "systems/BrazierSystem.h"
+#include "systems/GoalSystem.h"
+#include "systems/PickupSystem.h"
 
 // Builds the four scenes. Menu screens use a fixed kUiWidth x kUiHeight view,
 // so they scale with the window (bonus 2); gameplay uses the camera.
@@ -121,6 +127,35 @@ AnimationComponent MakePlayerAnimation(ECSEngine::SpriteManager& sprites) {
     return anim;
 }
 
+const std::string kTileSheet = "spritesheet-tiles-default.png";
+const ECSEngine::Rect kTorchOffSource{{0.0f, 512.0f}, 64.0f, 64.0f};
+const ECSEngine::Rect kOilSource{{896.0f, 320.0f}, 64.0f, 64.0f};
+
+// A lit torch's flicker: the two burning torch frames
+AnimationComponent MakeFlameAnimation(ECSEngine::SpriteManager& sprites) {
+    auto frame = [&](float row) {
+        return sprites.RegisterTexture(gResourcePath + kTileSheet, {{0.0f, 64.0f * row}, 64.0f, 64.0f});
+    };
+    AnimationComponent anim;
+    anim.clips[kAnimIdle] = {frame(6), frame(7)};
+    anim.ticksPerFrame = 10;
+    return anim;
+}
+
+// An oil drop, drawn through the lighting shader so you only see it near light
+void AddOilDrop(EngineViewT& engine, Scene& scene, ECSEngine::Point2D at, sf::Shader* lighting) {
+    const ECSEngine::SpriteID sprite = engine.GetSpriteManager().RegisterTexture(gResourcePath + kTileSheet, kOilSource);
+    const ECSEngine::EntityID id = AddSprite(scene, sprite, at, 48.0f, 48.0f, kLayerWorld);
+    scene.GetEntityManager().GetComponent<ECSEngine::SpriteComponent>(id).shader = lighting;
+    scene.GetEntityManager().AddComponent(id, PickupComponent());
+}
+
+// An unlit torch of the given size. Not shaded, so it can be seen in the dark
+ECSEngine::EntityID AddTorch(EngineViewT& engine, Scene& scene, ECSEngine::Point2D at, float size) {
+    const ECSEngine::SpriteID sprite = engine.GetSpriteManager().RegisterTexture(gResourcePath + kTileSheet, kTorchOffSource);
+    return AddSprite(scene, sprite, at, size, size, kLayerWorld);
+}
+
 }  // namespace
 
 std::shared_ptr<Scene> MakeMenuScene(EngineViewT& engine) {
@@ -178,6 +213,11 @@ std::shared_ptr<Scene> MakeGameplayScene(EngineViewT& engine) {
     // The sky goes on the far wall layer, behind the world.
     LoadMap(engine, *scene, gResourcePath, "sky.map", kLayerFarWall, "", lighting);
     LoadMap(engine, *scene, gResourcePath, "world.map", kLayerWorld, "", lighting);
+
+    // Placed by hand until the level uses map markers
+    AddOilDrop(engine, *scene, {968.0f, 584.0f}, lighting);
+    entities.AddComponent(AddTorch(engine, *scene, {1408.0f, 576.0f}, 64.0f), BrazierComponent());
+    entities.AddComponent(AddTorch(engine, *scene, {2048.0f, 576.0f}, 128.0f), GoalComponent());
 
     // One extra star past the first wall, to test wall jumping.
     // It has no MovementComponent, so it floats in place until collected.
@@ -248,6 +288,9 @@ std::shared_ptr<Scene> MakeGameplayScene(EngineViewT& engine) {
     systems.AddSystem(std::make_unique<ECSEngine::MovementSystem<COMPONENTS>>());
     systems.AddSystem(std::make_unique<ECSEngine::CollisionSystem<COMPONENTS>>());
     systems.AddSystem(std::make_unique<LanternSystem>());
+    systems.AddSystem(std::make_unique<PickupSystem>());
+    systems.AddSystem(std::make_unique<BrazierSystem>(MakeFlameAnimation(sprites)));
+    systems.AddSystem(std::make_unique<GoalSystem>(MakeFlameAnimation(sprites)));
     systems.AddSystem(std::make_unique<ECSEngine::ScoreSystem<COMPONENTS>>());
     systems.AddSystem(std::make_unique<ECSEngine::CameraSystem<COMPONENTS>>());
     systems.AddSystem(std::make_unique<AnimationSystem>());

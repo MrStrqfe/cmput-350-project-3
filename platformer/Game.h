@@ -9,6 +9,9 @@
 #include "components/AnimationComponent.h"
 #include "components/LanternComponent.h"
 #include "components/LightComponent.h"
+#include "components/BrazierComponent.h"
+#include "components/GoalComponent.h"
+#include "components/PickupComponent.h"
 
 // Shared by all game code: the component list, type names, draw layers and keybinds
 
@@ -17,7 +20,8 @@
     ECSEngine::SpriteComponent, ECSEngine::SpawnComponent, ECSEngine::CameraComponent,          \
     ECSEngine::CameraFollower, ECSEngine::InputComponent, ECSEngine::GravityComponent,          \
     ECSEngine::CameraShake, ECSEngine::ScoreComponent, ECSEngine::RespawnComponent,             \
-    AnimationComponent, LanternComponent, LightComponent
+    AnimationComponent, LanternComponent, LightComponent, PickupComponent, BrazierComponent,    \
+    GoalComponent
 
 using Engine = ECSEngine::ECSEngine<COMPONENTS>;
 using EngineViewT = ECSEngine::EngineView<COMPONENTS>;
