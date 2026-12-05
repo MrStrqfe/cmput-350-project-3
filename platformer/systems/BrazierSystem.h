@@ -5,6 +5,7 @@
 
 #include "../Game.h"
 #include "../Interact.h"
+#include "../Particles.h"
 #include "RespawnComponent.h"
 #include "ScoreComponent.h"
 #include "SystemManager.h"
@@ -70,7 +71,7 @@ private:
             ++entities.GetComponent<ECSEngine::ScoreComponent>(*score).score;
         }
         engine->GetSoundManager().GetSound("star").play();
-        // TODO: burst particles at the brazier
+        RequestBurst(entities, SpriteCenter(entities, brazier), kIgniteBurst);
     }
 
     AnimationComponent mFlame;

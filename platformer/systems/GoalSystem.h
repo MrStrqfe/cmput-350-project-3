@@ -4,6 +4,7 @@
 
 #include "../Game.h"
 #include "../Interact.h"
+#include "../Particles.h"
 #include "../Scenes.h"
 #include "ScoreComponent.h"
 #include "SystemManager.h"
@@ -47,7 +48,7 @@ public:
             entities.AddComponent(*beacon, LightComponent{kLightRadius, kFlicker});
             entities.AddComponent(*beacon, mFlame);
             engine->GetSoundManager().GetSound("star").play();
-            // TODO: big burst at the beacon
+            RequestBurst(entities, SpriteCenter(entities, *beacon), kBeaconBurst);
         }
         return ECSEngine::kContinue;
     }

@@ -7,6 +7,7 @@
 
 #include "../Game.h"
 #include "../Interact.h"
+#include "../Particles.h"
 #include "../Lighting.h"
 #include "CameraShakeComponent.h"
 #include "LightSystem.h"
@@ -81,7 +82,7 @@ public:
         }
         // Removed after the loop so no slot disappears while it is being checked
         for (ECSEngine::EntityID id : mGone) {
-            // TODO Task 11: ash burst where the shadow was
+            RequestBurst(entities, SpriteCenter(entities, id), kAshBurst);
             entities.RemoveEntity(id);
         }
         mGone.clear();

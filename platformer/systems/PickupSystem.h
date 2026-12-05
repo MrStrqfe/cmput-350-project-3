@@ -5,6 +5,7 @@
 
 #include "../Game.h"
 #include "../Interact.h"
+#include "../Particles.h"
 #include "SystemManager.h"
 
 // Oil drops: touching one adds its oil to the lantern (up to full) and removes it
@@ -39,10 +40,10 @@ public:
         lantern.oil = std::min(lantern.maxOil, lantern.oil + oilGained);
         engine->GetSoundManager().GetSound("star").play();
 
-        // TODO: burst particles at each drop
 
         // Removed after the loop so no slot disappears while it is being checked
         for (ECSEngine::EntityID id : mTaken) {
+            RequestBurst(entities, SpriteCenter(entities, id), kPickupBurst);
             entities.RemoveEntity(id);
         }
         mTaken.clear();

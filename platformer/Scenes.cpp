@@ -28,6 +28,7 @@
 #include "systems/GoalSystem.h"
 #include "systems/PickupSystem.h"
 #include "systems/ShadowSystem.h"
+#include "systems/ParticleSystem.h"
 
 // Builds the four scenes. Menu screens use a fixed kUiWidth x kUiHeight view,
 // so they scale with the window (bonus 2); gameplay uses the camera.
@@ -321,6 +322,8 @@ std::shared_ptr<Scene> MakeGameplayScene(EngineViewT& engine) {
     systems.AddSystem(std::make_unique<BrazierSystem>(MakeFlameAnimation(sprites)));
     systems.AddSystem(std::make_unique<GoalSystem>(MakeFlameAnimation(sprites)));
     systems.AddSystem(std::make_unique<ShadowSystem>());
+    const ECSEngine::SpriteID particleSprite = sprites.RegisterTexture(gResourcePath + "ui/white.png", kWhiteSource);
+    systems.AddSystem(std::make_unique<ParticleSystem>(particleSprite));
     systems.AddSystem(std::make_unique<ECSEngine::ScoreSystem<COMPONENTS>>());
     systems.AddSystem(std::make_unique<ECSEngine::CameraSystem<COMPONENTS>>());
     systems.AddSystem(std::make_unique<AnimationSystem>());

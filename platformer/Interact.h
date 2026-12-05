@@ -61,6 +61,13 @@ inline bool SpriteOverlaps(ECSEngine::EntityManager<COMPONENTS>& entities, ECSEn
         entities.GetComponent<ECSEngine::LocationComponent>(id).loc), box);
 }
 
+// Centre of the entity's sprite in world space. It must have a sprite and a location
+inline ECSEngine::Point2D SpriteCenter(ECSEngine::EntityManager<COMPONENTS>& entities, ECSEngine::EntityID id) {
+    const ECSEngine::Rect box = WorldBox(entities.GetComponent<ECSEngine::SpriteComponent>(id).bounds,
+                                         entities.GetComponent<ECSEngine::LocationComponent>(id).loc);
+    return {box.topLeft.x + box.width / 2.0f, box.topLeft.y + box.height / 2.0f};
+}
+
 // True on the frame the player presses the interact key (E)
 inline bool PressedInteract(ECSEngine::EntityManager<COMPONENTS>& entities, ECSEngine::EntityID player) {
     return entities.HasComponent<ECSEngine::InputComponent>(player) && JustPressed(entities.GetComponent<ECSEngine::InputComponent>(player), kKeyInteract);
