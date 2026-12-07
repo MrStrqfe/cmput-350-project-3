@@ -16,15 +16,16 @@ struct Boid {
 };
 
 struct BoidParams {
-    float neighbourRadius = 48.0f;  // sees other boids within this distance
-    float separationRadius = 16.0f; // moves away from boids closer than this
-    float separation = 1.5f;        // rule weights
+    float neighbourRadius = 72.0f;  // sees other boids within this distance
+    float separationRadius = 36.0f; // moves away from boids closer than this (sprites are 24 wide)
+    float separation = 2.5f;        // rule weights
     float alignment = 1.0f;
-    float cohesion = 0.8f;
-    float lightPull = 1.2f;
-    float lightRange = 300.0f;      // MothSystem ignores lights further than this
-    float maxSpeed = 3.0f;          // world units per frame
-    float maxForce = 0.15f;         // most the velocity can change in one frame
+    float cohesion = 0.3f;
+    float lightPull = 0.8f;
+    float hoverRadius = 100.0f;     // inside this distance of its target a boid stops being pulled
+    float lightRange = 400.0f;      // MothSystem ignores lights further than this
+    float maxSpeed = 4.0f;          // world units per frame
+    float maxForce = 0.2f;          // most the velocity can change in one frame
 };
 
 inline ECSEngine::Point2D VecAdd(ECSEngine::Point2D a, ECSEngine::Point2D b) { return {a.x + b.x, a.y + b.y}; }
@@ -80,8 +81,13 @@ inline ECSEngine::Point2D BoidSteer(const Boid& self, const std::vector<Boid>& n
         steer = VecAdd(steer, VecScale(SteerToward(self, heading, params), params.alignment));
         steer = VecAdd(steer, VecScale(SteerToward(self, VecSub(middle, self.pos), params), params.cohesion));
     }
+    // Pulled in only from outside hoverRadius: inside it the flock drifts loosely
+    // instead of all piling onto one point
     if (nearestLight) {
-        steer = VecAdd(steer, VecScale(SteerToward(self, VecSub(*nearestLight, self.pos), params), params.lightPull));
+        const ECSEngine::Point2D toLight = VecSub(*nearestLight, self.pos);
+        if (VecLength(toLight) > params.hoverRadius) {
+            steer = VecAdd(steer, VecScale(SteerToward(self, toLight, params), params.lightPull));
+        }
     }
     return Limit(steer, params.maxForce);
 }

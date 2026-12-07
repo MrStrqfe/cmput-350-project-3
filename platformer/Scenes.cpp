@@ -201,7 +201,7 @@ AnimationComponent MakeMothAnimation(ECSEngine::SpriteManager& sprites) {
 // Each starts on a random frame so they don't all flap together
 void AddMothSwarm(EngineViewT& engine, Scene& scene, ECSEngine::Point2D center, int count, std::mt19937& rng) {
     const AnimationComponent anim = MakeMothAnimation(engine.GetSpriteManager());
-    std::uniform_real_distribution<float> offset(-60.0f, 60.0f);
+    std::uniform_real_distribution<float> offset(-120.0f, 120.0f);
     std::uniform_real_distribution<float> speed(-2.0f, 2.0f);
     std::uniform_int_distribution<int> startFrame(0, 2);
     auto& entities = scene.GetEntityManager();
@@ -309,7 +309,7 @@ std::shared_ptr<Scene> MakeGameplayScene(EngineViewT& engine) {
                 AddShadow(engine, *scene, marker.loc, dissolve);
                 break;
             case 'M':
-                AddMothSwarm(engine, *scene, marker.loc, 30, mothRng);
+                AddMothSwarm(engine, *scene, marker.loc, 22, mothRng);
                 break;
             default:
                 break;
