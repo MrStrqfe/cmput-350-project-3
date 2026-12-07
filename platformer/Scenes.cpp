@@ -302,6 +302,10 @@ std::shared_ptr<Scene> MakeGameplayScene(EngineViewT& engine) {
     camera.hardExclusion = {{0.1f * w, 0.0f}, 0.8f * w, h};
     camera.softExclusion = {{0.3f * w, 0.0f}, 0.4f * w, h};
     camera.speed = 0.05f;
+    // We want y to be followed for the player
+    camera.followY = true;
+    camera.hardExclusionY = {{0.0f, 0.1f * h}, w, 0.8f * h};
+    camera.softExclusionY = {{0.0f, 0.3f * h}, w, 0.4f * h};
 
     const ECSEngine::EntityID cameraEntity = entities.CreateEntity("camera");
     entities.AddComponent(cameraEntity, camera);
