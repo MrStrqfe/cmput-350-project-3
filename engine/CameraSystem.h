@@ -19,6 +19,28 @@ namespace ECSEngine {
 const float kCameraSnapDistance = 1.0f;
 const float kShakeDecay = 0.7f; // each frame the shake keeps 70% of its size
 
+// Computes the updated camera coordinates along a single axis so the target stays inside
+inline float FollowAxis(float cameraPos, float target, float windowSize,
+                 float softMin, float softMax, float hardMin, float hardMax,
+                 float scale, float speed) {
+
+    const float screenPos{(target - cameraPos) / scale + windowSize / 2};
+
+    // How far in pixels the target is past the soft zone, 0 while inside it
+    float outside{0};
+    if (screenPos < softMin) {
+        outside = screenPos - softMin;
+    } else if (screenPos > softMax) {
+        outside = screenPos - softMax;
+    }
+
+    float move{(std::abs(outside) < kCameraSnapDistance) ? outside : outside * speed};
+
+    // Moving the camera in +direction moves the target on screen in -direction
+    move = std::clamp(move, screenPos - hardMax, screenPos - hardMin);
+    return cameraPos + move * scale;
+}
+
 // Moves the camera along x to follow the CameraFollower's entity (y stays fixed).
 //   - Outside softExclusion the camera eases toward the target at camera.speed.
 //   - The target can never leave hardExclusion; there the camera follows it directly.
@@ -44,7 +66,31 @@ public:
 
             CameraComponent& camera = cameras.mStorage[i];
             if (follower && entities.template HasComponent<LocationComponent>(follower->entityID)) {
-                Follow(camera, TargetX(entities, follower->entityID), window.GetWindowBounds().width);
+                // Follow axis for x-axis always
+                const Rect windowBounds{window.GetWindowBounds()};
+
+                const float softLeft {camera.softExclusion.topLeft.x};
+                const float softRight{softLeft + camera.softExclusion.width};
+                const float hardLeft {camera.hardExclusion.topLeft.x};
+                const float hardRight{hardLeft + camera.hardExclusion.width};
+                camera.position.x = FollowAxis(
+                    camera.position.x, TargetX(entities, follower->entityID), windowBounds.width,
+                    softLeft, softRight, hardLeft, hardRight,
+                    camera.worldUnitsPerPixel, camera.speed
+                );
+
+                // Follow axis for y-axis if set
+                if (camera.followY) {
+                    const float softTop{camera.softExclusionY.topLeft.y};
+                    const float softBottom{softTop + camera.softExclusionY.height};
+                    const float hardTop{camera.hardExclusionY.topLeft.y};
+                    const float hardBottom{hardTop + camera.hardExclusionY.height};
+                    camera.position.y = FollowAxis(
+                        camera.position.y, TargetY(entities, follower->entityID), windowBounds.height,
+                        softTop, softBottom, hardTop, hardBottom,
+                        camera.worldUnitsPerPixel, camera.speed
+                    );
+                }
             }
 
             Point2D center = camera.position;
@@ -73,31 +119,6 @@ public:
 
 private:
 
-    // Moves camera.position.x so the target ends up inside the soft zone, never outside the hard zone
-    static void Follow(CameraComponent& camera, float targetX, float windowWidth) {
-        const float scale = camera.worldUnitsPerPixel;
-        const float screenX = (targetX - camera.position.x) / scale + windowWidth / 2;  // target on screen now
-
-        const float softLeft = camera.softExclusion.topLeft.x;
-        const float softRight = softLeft + camera.softExclusion.width;
-        const float hardLeft = camera.hardExclusion.topLeft.x;
-        const float hardRight = hardLeft + camera.hardExclusion.width;
-
-        // How far (in pixels) the target is past the soft zone, 0 while inside it
-        float outside = 0;
-        if (screenX < softLeft) {
-            outside = screenX - softLeft;
-        } else if (screenX > softRight) {
-            outside = screenX - softRight;
-        }
-
-        float move = (std::abs(outside) < kCameraSnapDistance) ? outside : outside * camera.speed;
-
-        // Moving the camera right by "move" moves the target left on the screen by "move"
-        move = std::clamp(move, screenX - hardRight, screenX - hardLeft);
-        camera.position.x += move * scale;
-    }
-
     // World x the camera follows: the middle of the collision box, or the location if there is none
     static float TargetX(EntityManager<Components...>& entities, EntityID id) {
         float x = entities.template GetComponent<LocationComponent>(id).loc.x;
@@ -108,6 +129,18 @@ private:
         }
 
         return x;
+    }
+
+    // World y the camera follows (the middle of the collision box, or the location if there is none)
+    static float TargetY(EntityManager<Components...>& entities, EntityID id) {
+        float y{entities.template GetComponent<LocationComponent>(id).loc.y};
+
+        if (entities.template HasComponent<CollisionComponent>(id)) {
+            const Rect& box{entities.template GetComponent<CollisionComponent>(id).collisionBox};
+            y += box.topLeft.y + box.height / 2;
+        }
+
+        return y;
     }
 
     // Returns the first valid T, or nullptr if there is none
