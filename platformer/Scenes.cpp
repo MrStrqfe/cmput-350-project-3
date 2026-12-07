@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <memory>
+#include <random>
 #include <string>
 
 #include "CameraSystem.h"
@@ -29,6 +30,7 @@
 #include "systems/PickupSystem.h"
 #include "systems/ShadowSystem.h"
 #include "systems/ParticleSystem.h"
+#include "systems/MothSystem.h"
 
 // Builds the four scenes. Menu screens use a fixed kUiWidth x kUiHeight view,
 // so they scale with the window (bonus 2); gameplay uses the camera.
@@ -181,6 +183,39 @@ void AddShadow(EngineViewT& engine, Scene& scene, ECSEngine::Point2D at, sf::Sha
     entities.AddComponent(id, ShadowComponent{});
 }
 
+const sf::Color kMothTint{235, 225, 190};   // pale, so the black fly reads as a moth
+
+// The fly in column 5 of the enemy sheet, flapping through its 3 frames
+AnimationComponent MakeMothAnimation(ECSEngine::SpriteManager& sprites) {
+    auto frame = [&](float row) {
+        return sprites.RegisterTexture(gResourcePath + kEnemySheet, {{320.0f, 64.0f * row}, 64.0f, 64.0f});
+    };
+    AnimationComponent anim;
+    anim.clips[kAnimIdle] = {frame(2), frame(3), frame(4)};
+    anim.ticksPerFrame = 4;
+    return anim;
+}
+
+// count moth scattered around center, flying off in random directions.
+// Each starts on a random frame so they don't all flap together
+void AddMothSwarm(EngineViewT& engine, Scene& scene, ECSEngine::Point2D center, int count, std::mt19937& rng) {
+    const AnimationComponent anim = MakeMothAnimation(engine.GetSpriteManager());
+    std::uniform_real_distribution<float> offset(-60.0f, 60.0f);
+    std::uniform_real_distribution<float> speed(-2.0f, 2.0f);
+    std::uniform_int_distribution<int> startFrame(0, 2);
+    auto& entities = scene.GetEntityManager();
+    for (int i = 0; i < count; ++i) {
+        const ECSEngine::Point2D at{center.x + offset(rng), center.y + offset(rng)};
+        const ECSEngine::EntityID id = AddSprite(scene, anim.clips[kAnimIdle][0], at, 24.0f, 24.0f, kLayerWorld);
+        entities.GetComponent<ECSEngine::SpriteComponent>(id).tint = kMothTint;
+        entities.AddComponent(id, ECSEngine::MovementComponent{{speed(rng), speed(rng)}});
+        AnimationComponent flap = anim;
+        flap.frame = static_cast<std::size_t>(startFrame(rng));
+        entities.AddComponent(id, flap);
+        entities.AddComponent(id, MothComponent{center});
+    }
+}
+
 }  // namespace
 
 std::shared_ptr<Scene> MakeMenuScene(EngineViewT& engine) {
@@ -248,6 +283,12 @@ std::shared_ptr<Scene> MakeGameplayScene(EngineViewT& engine) {
     AddShadow(engine, *scene, {1200.0f, 540.0f}, dissolve);    // near the start, for testing
     AddShadow(engine, *scene, {1700.0f, 400.0f}, dissolve);    // inside the pillar, drifts out
     AddShadow(engine, *scene, {2200.0f, 620.0f}, dissolve);    // guarding the beacon
+
+    // Make moths
+    std::mt19937 mothRng(12);   // fixed seed, so the swarms start the same every run
+    AddMothSwarm(engine, *scene, {1000.0f, 450.0f}, 50, mothRng);   // around the start
+    AddMothSwarm(engine, *scene, {1440.0f, 500.0f}, 50, mothRng);   // over the brazier
+    AddMothSwarm(engine, *scene, {2100.0f, 520.0f}, 50, mothRng);   // by the beacon
 
     // One extra star past the first wall, to test wall jumping.
     // It has no MovementComponent, so it floats in place until collected.
@@ -326,6 +367,7 @@ std::shared_ptr<Scene> MakeGameplayScene(EngineViewT& engine) {
     systems.AddSystem(std::make_unique<BrazierSystem>(MakeFlameAnimation(sprites)));
     systems.AddSystem(std::make_unique<GoalSystem>(MakeFlameAnimation(sprites)));
     systems.AddSystem(std::make_unique<ShadowSystem>());
+    systems.AddSystem(std::make_unique<MothSystem>());
     const ECSEngine::SpriteID particleSprite = sprites.RegisterTexture(gResourcePath + "ui/white.png", kWhiteSource);
     systems.AddSystem(std::make_unique<ParticleSystem>(particleSprite));
     systems.AddSystem(std::make_unique<ECSEngine::ScoreSystem<COMPONENTS>>());

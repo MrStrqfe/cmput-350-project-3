@@ -14,6 +14,7 @@
 #include "components/PickupComponent.h"
 #include "components/ShadowComponent.h"
 #include "components/ParticleComponent.h"
+#include "components/MothComponent.h"
 
 // Shared by all game code: the component list, type names, draw layers and keybinds
 
@@ -23,7 +24,7 @@
     ECSEngine::CameraFollower, ECSEngine::InputComponent, ECSEngine::GravityComponent,          \
     ECSEngine::CameraShake, ECSEngine::ScoreComponent, ECSEngine::RespawnComponent,             \
     AnimationComponent, LanternComponent, LightComponent, PickupComponent, BrazierComponent,    \
-    GoalComponent, ShadowComponent, ParticleComponent, BurstComponent
+    GoalComponent, ShadowComponent, ParticleComponent, BurstComponent, MothComponent
 
 using Engine = ECSEngine::ECSEngine<COMPONENTS>;
 using EngineViewT = ECSEngine::EngineView<COMPONENTS>;
@@ -62,6 +63,7 @@ inline constexpr unsigned int kKeyFlare = ECSEngine::Key::F;
 inline constexpr unsigned int kKeyBack = ECSEngine::Key::Escape;
 inline constexpr unsigned int kKeyConfirm = ECSEngine::Key::Enter;
 inline constexpr unsigned int kKeyQuit = ECSEngine::Key::Q;
+inline constexpr unsigned int kKeyTimings = ECSEngine::Key::T;  // print moth search timings
 
 // True only on the frame 'key' goes down, not while it is held
 inline bool JustPressed(const ECSEngine::InputComponent& input, unsigned int key) {
