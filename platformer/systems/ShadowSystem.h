@@ -65,7 +65,7 @@ public:
             const float dy = target.y - center.y;
             const float distance = std::sqrt(dx * dx + dy * dy);
             if (distance > 1.0f && distance < shadow.aggroRadius) {
-                const float step = shadow.speed * (1.0f - light);
+                const float step = shadow.speed * (1.0f - kLightSlow * light);
                 loc.x += dx / distance * step;
                 loc.y += dy / distance * step;
             }
@@ -79,6 +79,17 @@ public:
 
         if (damage > 0.0f) {
             Hurt(engine, entities, *player, damage, pushSide);
+            mFlashFrames = kFlashFrames;
+        }
+        if (player && entities.HasComponent<ECSEngine::SpriteComponent>(*player)) {
+            entities.GetComponent<ECSEngine::SpriteComponent>(*player).tint =
+                mFlashFrames > 0 ? kHurtTint : sf::Color::White;
+        }
+        if (mFlashFrames > 0) {
+            --mFlashFrames;
+        }
+        if (damage > 0.0f) {
+            RequestBurst(entities, target, kAshBurst);  // creates an entity: after the references above
         }
         // Removed after the loop so no slot disappears while it is being checked
         for (ECSEngine::EntityID id : mGone) {
@@ -91,6 +102,9 @@ public:
 
 private:
     static constexpr int kHitCooldown = 60;
+    static constexpr float kLightSlow = 0.6f;   // at a light's centre a shadow still moves at 40% speed
+    static constexpr int kFlashFrames = 20;
+    inline static const sf::Color kHurtTint{255, 80, 80};
     static constexpr float kKnockbackX = 14.0f;
     static constexpr float kKnockbackY = 18.0f;
     static constexpr int kShakeFrames = 10;
@@ -119,4 +133,5 @@ private:
 
     std::vector<LightSample> mLights;       // kept between frames to reuse memory
     std::vector<ECSEngine::EntityID> mGone;
+    int mFlashFrames = 0;                   // frames the player stays red after a hit
 };
