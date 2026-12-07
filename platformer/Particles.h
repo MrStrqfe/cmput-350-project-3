@@ -26,6 +26,7 @@ inline constexpr float kAllAround = 2.0f * kPi;
 inline const BurstParams kEmberBurst{1, 0.6f, 1.2f, 40, 70, {255, 190, 90}, {255, 80, 20, 0}, 5.0f, 0.0f, kUp, 0.8f};
 inline const BurstParams kIgniteBurst{40, 2.0f, 6.0f, 30, 60, {255, 220, 120}, {255, 90, 20, 0}, 7.0f, 0.15f, kUp, 2.0f};
 inline const BurstParams kPickupBurst{12, 1.5f, 4.0f, 20, 35, {255, 235, 140}, {255, 170, 40, 0}, 6.0f, 0.0f, 0.0f, kAllAround};
+inline const BurstParams kFlareBurst{6, 1.5f, 4.0f, 15, 30, {255, 255, 255}, {200, 220, 255, 0}, 5.0f, 0.0f, 0.0f, kAllAround};
 inline const BurstParams kAshBurst{30, 0.5f, 2.5f, 40, 80, {60, 20, 80}, {20, 0, 30, 0}, 7.0f, 0.05f, 0.0f, kAllAround};
 inline const BurstParams kDustBurst{8, 1.0f, 2.5f, 15, 25, {170, 170, 170, 200}, {120, 120, 120, 0}, 6.0f, 0.0f, kUp, kPi};
 inline const BurstParams kBeaconBurst{120, 3.0f, 9.0f, 50, 100, {255, 240, 180}, {255, 100, 20, 0}, 8.0f, 0.1f, kUp, 2.4f};

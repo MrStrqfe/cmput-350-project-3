@@ -19,7 +19,8 @@ public:
     int layer;          // lower layers are drawn first
     sf::Shader* shader = nullptr;       // nullptr = plain texture
     sf::Color tint = sf::Color::White;  // vertex colour; shaders can read it as gl_Color.
-                                        // With dissolve.frag, tint.a is how intact the sprite is, not its transparency
+                                        // With dissolve.frag, tint.a is how intact the sprite is, not its transparency,
+                                        // and tint.rgb is the colour of its burning edge
     bool flipX = false;                 // mirror left-right
 };
 

@@ -16,7 +16,8 @@
 
 // Shadow creatures: drift toward the player through rock (slower in light), burn
 // away the longer they are lit, and steal oil on touch. Writes each shadow's
-// intactness into its tint's alpha for dissolve.frag
+// intactness into its tint's alpha for dissolve.frag, and its edge colour into the
+// tint's rgb: orange normally, white with sparks while caught in a flare
 class ShadowSystem : public ECSEngine::System<COMPONENTS> {
 public:
     const std::string& GetName() const override {
@@ -30,6 +31,9 @@ public:
         const auto player = FindPlayer(entities);
         const ECSEngine::Rect playerBox = player ? PlayerBox(entities, *player) : ECSEngine::Rect{};
         const ECSEngine::Point2D target = Center(playerBox);
+
+        const bool flaring = player && entities.GetComponent<LanternComponent>(*player).flareFrames > 0;
+        const bool sparkFrame = ++mFrame % kSparkEvery == 0;
 
         float damage = 0.0f;
         float pushSide = 1.0f;  // which way a hit knocks the player
@@ -53,6 +57,14 @@ public:
                 continue;
             }
             sprite.tint.a = static_cast<std::uint8_t>(255.0f * (1.0f - shadow.dissolve));
+            const bool flared = flaring && light > 0.0f;
+            const sf::Color edge = flared ? sf::Color::White : kBurnColor;
+            sprite.tint.r = edge.r;
+            sprite.tint.g = edge.g;
+            sprite.tint.b = edge.b;
+            if (flared && sparkFrame) {
+                mSparks.push_back(center);  // burst after the loop: it creates entities
+            }
             if (shadow.hitCooldown > 0) {
                 --shadow.hitCooldown;
             }
@@ -91,6 +103,10 @@ public:
         if (damage > 0.0f) {
             RequestBurst(entities, target, kAshBurst);  // creates an entity: after the references above
         }
+        for (const ECSEngine::Point2D& at : mSparks) {
+            RequestBurst(entities, at, kFlareBurst);
+        }
+        mSparks.clear();
         // Removed after the loop so no slot disappears while it is being checked
         for (ECSEngine::EntityID id : mGone) {
             RequestBurst(entities, SpriteCenter(entities, id), kAshBurst);
@@ -102,6 +118,8 @@ public:
 
 private:
     static constexpr int kHitCooldown = 60;
+    static constexpr int kSparkEvery = 6;       // frames between white sparks on a flared shadow
+    inline static const sf::Color kBurnColor{255, 140, 38};  // orange edge in normal light
     static constexpr float kLightSlow = 0.6f;   // at a light's centre a shadow still moves at 40% speed
     static constexpr int kFlashFrames = 20;
     inline static const sf::Color kHurtTint{255, 80, 80};
@@ -133,5 +151,7 @@ private:
 
     std::vector<LightSample> mLights;       // kept between frames to reuse memory
     std::vector<ECSEngine::EntityID> mGone;
+    std::vector<ECSEngine::Point2D> mSparks;   // where flared shadows spark this frame
+    unsigned int mFrame = 0;                   // times the sparks
     int mFlashFrames = 0;                   // frames the player stays red after a hit
 };

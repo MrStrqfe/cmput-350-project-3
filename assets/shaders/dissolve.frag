@@ -3,7 +3,8 @@
 // Shadow creatures crumbling in light. gl_Color.a is how intact the creature is
 // (1 = whole, 0 = gone), not its transparency. Each small block of texels gets a
 // random value: blocks above the intactness are cut out, and a thin band just
-// below it glows orange like burning paper. The rest is near-black purple.
+// below it glows in gl_Color.rgb (orange, or white in a flare) like burning paper.
+// The rest is near-black purple.
 
 uniform sampler2D texture;
 
@@ -21,7 +22,7 @@ void main() {
         discard;
     }
     if (intact < 1.0 && n > intact - 0.08) {
-        gl_FragColor = vec4(1.0, 0.55, 0.15, tex.a);   // glowing edge
+        gl_FragColor = vec4(gl_Color.rgb, tex.a);   // glowing edge
         return;
     }
     gl_FragColor = vec4(tex.rgb * 0.15 + vec3(0.04, 0.0, 0.07), tex.a);
