@@ -115,7 +115,7 @@ private:
 // Systems such as the dash timer count frames, so the game runs at a fixed rate.
 inline constexpr unsigned int kFramesPerSecond = 60;
 // The engine clears the window to this once per frame, before any scene draws
-inline constexpr sf::Color kClearColor{135, 206, 235};  // sky blue
+inline constexpr sf::Color kClearColor{8, 8, 8};  // near black
 
 template <typename... Components>
 ECSEngine<Components...>::ECSEngine(unsigned int width, unsigned int height,

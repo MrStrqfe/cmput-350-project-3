@@ -237,37 +237,46 @@ std::shared_ptr<Scene> MakeGameplayScene(EngineViewT& engine) {
     sf::Shader* dissolve = shaders.GetShader("dissolve");
     sf::Shader* lighting = shaders.GetShader("lighting");
 
-    // The sky goes on the far wall layer, behind the world.
-    LoadMap(engine, *scene, gResourcePath, "sky.map", kLayerFarWall, "", lighting);
-    LoadMap(engine, *scene, gResourcePath, "world.map", kLayerWorld, "", lighting);
+    ECSEngine::Point2D playerStart{832.0f, 496.0f};
+    const std::vector<MapMarker> markers{LoadMap(engine, *scene, gResourcePath, "cave.map", kLayerWorld, "POBGDM", lighting)};
 
-    // Placed by hand until the level uses map markers
-    AddOilDrop(engine, *scene, {968.0f, 584.0f}, lighting);
-    entities.AddComponent(AddTorch(engine, *scene, {1408.0f, 576.0f}, 64.0f), BrazierComponent());
-    entities.AddComponent(AddTorch(engine, *scene, {2048.0f, 576.0f}, 128.0f), GoalComponent());
-    AddShadow(engine, *scene, {1200.0f, 540.0f}, dissolve);    // near the start, for testing
-    AddShadow(engine, *scene, {1700.0f, 400.0f}, dissolve);    // inside the pillar, drifts out
-    AddShadow(engine, *scene, {2200.0f, 620.0f}, dissolve);    // guarding the beacon
-
-    // One extra star past the first wall, to test wall jumping.
-    // It has no MovementComponent, so it floats in place until collected.
-    const ECSEngine::EntityID bonusStar = entities.CreateEntity("star");
-    const ECSEngine::SpriteID starSprite = sprites.RegisterTexture(gResourcePath + kStarSheet, kStarSource);
-    entities.AddComponent(bonusStar, ECSEngine::LocationComponent{{33 * 64.0f, 2 * 64.0f}});
-    entities.AddComponent(bonusStar, ECSEngine::SpriteComponent{starSprite, {{0.0f, 0.0f}, 64.0f, 64.0f}, true});
-    ECSEngine::CollisionComponent bonusCollision{};
-    bonusCollision.collisionBox = {{0.0f, 0.0f}, 64.0f, 64.0f};
-    entities.AddComponent(bonusStar, bonusCollision);
+    for (const MapMarker& marker : markers) {
+        switch (marker.symbol) {
+            case 'P':
+                // Player sprite is 80 px tall in a 64 px tile
+                // move by 16 px so feet touch the floor
+                playerStart = {marker.loc.x, marker.loc.y - 16.0f};
+                break;
+            case 'O':
+                AddOilDrop(engine, *scene, {marker.loc.x + 8.0f, marker.loc.y + 8.0f}, lighting);
+                break;
+            case 'B':
+                entities.AddComponent(AddTorch(engine, *scene, marker.loc, 64.0f), BrazierComponent());
+                break;
+            case 'G':
+                entities.AddComponent(
+                    AddTorch(engine, *scene, {marker.loc.x, marker.loc.y - 64.0f}, 128.0f),
+                    GoalComponent()
+                );
+                break;
+            case 'D':
+                AddShadow(engine, *scene, marker.loc, dissolve);
+                break;
+            case 'M':
+                break;
+            default:
+                break;
+        }
+    }
 
     // Player
-    const ECSEngine::Point2D kPlayerStart{832.f, 496.f};
-    const AnimationComponent playerAnim = MakePlayerAnimation(sprites);
-    const ECSEngine::EntityID player = entities.CreateEntity("player");
-    entities.AddComponent(player, ECSEngine::LocationComponent{kPlayerStart});
+    const AnimationComponent playerAnim{MakePlayerAnimation(sprites)};
+    const ECSEngine::EntityID player   {entities.CreateEntity("player")};
+    entities.AddComponent(player, ECSEngine::LocationComponent{playerStart});
     entities.AddComponent(player, ECSEngine::MovementComponent{});
     entities.AddComponent(player, ECSEngine::GravityComponent{{0.0f, 2.0f}});
     entities.AddComponent(player, ECSEngine::InputComponent{player});
-    entities.AddComponent(player, ECSEngine::RespawnComponent{kPlayerStart});
+    entities.AddComponent(player, ECSEngine::RespawnComponent{playerStart});
     entities.AddComponent(player, ECSEngine::SpriteComponent{playerAnim.clips[kAnimIdle][0], {{0.0f, 0.0f}, 80.0f, 80.0f}, true});
     entities.AddComponent(player, playerAnim);
     entities.AddComponent(player, LanternComponent{});
@@ -278,36 +287,35 @@ std::shared_ptr<Scene> MakeGameplayScene(EngineViewT& engine) {
     entities.AddComponent(player, playerCollision);
     entities.AddComponent(player, ECSEngine::CameraFollower{player});
 
-    // Score: three digits in the top-left corner, in window pixels
+    // Score: three digits in the top-left corner in window pixels
     ECSEngine::ScoreComponent score{};
-    const auto digits = RegisterDigits(sprites);
+    const auto digits{RegisterDigits(sprites)};
     std::copy(digits.begin(), digits.end(), score.digitTextureID);
-    for (int i = 0; i < 3; ++i) {
-        const ECSEngine::EntityID digit = entities.CreateEntity("score digit");
-        entities.AddComponent(digit, ECSEngine::LocationComponent{{16.f + 40.f * i, 16.f}});
-        entities.AddComponent(digit, ECSEngine::SpriteComponent{digits[0], {{0.f, 0.f}, 48.f, 48.f}, false, kLayerHud});
+    for (int i{0}; i < 3; i++) {
+        const ECSEngine::EntityID digit{entities.CreateEntity("score digit")};
+        entities.AddComponent(digit, ECSEngine::LocationComponent{{16.0f + 40.0f * i, 16.0f}});
+        entities.AddComponent(digit, ECSEngine::SpriteComponent{digits[0], {{0.0f, 0.0f}, 48.0f, 48.0f}, false, kLayerHud});
         score.digitID[i] = digit;
     }
-    const ECSEngine::EntityID scoreEntity = entities.CreateEntity("score");
+    const ECSEngine::EntityID scoreEntity{entities.CreateEntity("score")};
     entities.AddComponent(scoreEntity, score);
 
-    // Camera
-    const float kWorldHeight = 14 * 64.0f;
-    const float w = static_cast<float>(kWindowWidth);
-    const float h = static_cast<float>(kWindowHeight);
+    // Camera (10 tiles fill the window height)
+    const float kWorldHeight{10 * 64.0f};
+    const float w{static_cast<float>(kWindowWidth)};
+    const float h{static_cast<float>(kWindowHeight)};
 
     ECSEngine::CameraComponent camera{};
-    camera.position = {kPlayerStart.x, kWorldHeight / 2};
+    camera.position = {playerStart.x, playerStart.y};
     camera.worldUnitsPerPixel = kWorldHeight / h;
     camera.hardExclusion = {{0.1f * w, 0.0f}, 0.8f * w, h};
     camera.softExclusion = {{0.3f * w, 0.0f}, 0.4f * w, h};
     camera.speed = 0.05f;
-    // We want y to be followed for the player
     camera.followY = true;
     camera.hardExclusionY = {{0.0f, 0.1f * h}, w, 0.8f * h};
     camera.softExclusionY = {{0.0f, 0.3f * h}, w, 0.4f * h};
 
-    const ECSEngine::EntityID cameraEntity = entities.CreateEntity("camera");
+    const ECSEngine::EntityID cameraEntity{entities.CreateEntity("camera")};
     entities.AddComponent(cameraEntity, camera);
     entities.AddComponent(cameraEntity, ECSEngine::CameraShake{0, {0.0f, 0.0f}});
     scene->GetWindowManager().SetWorldScale(camera.worldUnitsPerPixel);
