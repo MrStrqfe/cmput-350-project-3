@@ -58,13 +58,13 @@ inline const std::map<int, float> kParallax{{kLayerFarWall, 0.15f},
                                             {kLayerForeground, 1.25f}};
 
 // Key bindings
-inline constexpr unsigned int kKeyInteract = ECSEngine::Key::E;
-inline constexpr unsigned int kKeyFlare = ECSEngine::Key::F;
-inline constexpr unsigned int kKeyBack = ECSEngine::Key::Escape;
-inline constexpr unsigned int kKeyConfirm = ECSEngine::Key::Enter;
-inline constexpr unsigned int kKeyQuit = ECSEngine::Key::Q;
-inline constexpr unsigned int kKeyTimings = ECSEngine::Key::T;  // print moth search timings
-inline constexpr unsigned int kKeyFullBright = ECSEngine::Key::B;
+inline constexpr unsigned int kKeyInteract = ECSEngine::Key::E;     // Interact
+inline constexpr unsigned int kKeyFlare = ECSEngine::Key::F;        // Flare
+inline constexpr unsigned int kKeyBack = ECSEngine::Key::Escape;    // Menu
+inline constexpr unsigned int kKeyConfirm = ECSEngine::Key::Enter;  // Enter (Confirm)
+inline constexpr unsigned int kKeyQuit = ECSEngine::Key::Q;         // Quit (Pause screen)
+inline constexpr unsigned int kKeyTimings = ECSEngine::Key::T;      // print moth search timings
+inline constexpr unsigned int kKeyFullBright = ECSEngine::Key::B;   // testing: full bright
 
 // True only on the frame 'key' goes down, not while it is held
 inline bool JustPressed(const ECSEngine::InputComponent& input, unsigned int key) {

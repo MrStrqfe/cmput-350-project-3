@@ -31,6 +31,7 @@
 #include "systems/ShadowSystem.h"
 #include "systems/ParticleSystem.h"
 #include "systems/MothSystem.h"
+#include "systems/HudSystem.h"
 
 // Builds the four scenes. Menu screens use a fixed kUiWidth x kUiHeight view,
 // so they scale with the window (bonus 2); gameplay uses the camera.
@@ -342,6 +343,14 @@ std::shared_ptr<Scene> MakeGameplayScene(EngineViewT& engine) {
     const ECSEngine::EntityID scoreEntity{entities.CreateEntity("score")};
     entities.AddComponent(scoreEntity, score);
 
+    // Oil bar under the score: a dark back with the fill drawn on top of it
+    const ECSEngine::SpriteID white{sprites.RegisterTexture(gResourcePath + "ui/white.png", kWhiteSource)};
+    const ECSEngine::EntityID oilBack{AddSprite(*scene, white, {14.0f, 70.0f}, HudSystem::kBarWidth + 4.0f,
+                                                HudSystem::kBarHeight + 4.0f, kLayerHud, false)};
+    entities.GetComponent<ECSEngine::SpriteComponent>(oilBack).tint = sf::Color{20, 16, 24};
+    const ECSEngine::EntityID oilFill{AddSprite(*scene, white, {16.0f, 72.0f}, HudSystem::kBarWidth,
+                                                HudSystem::kBarHeight, kLayerHud, false)};
+
     // Camera (10 tiles fill the window height)
     const float kWorldHeight{10 * 64.0f};
     const float w{static_cast<float>(kWindowWidth)};
@@ -377,9 +386,9 @@ std::shared_ptr<Scene> MakeGameplayScene(EngineViewT& engine) {
     systems.AddSystem(std::make_unique<GoalSystem>(MakeFlameAnimation(sprites)));
     systems.AddSystem(std::make_unique<ShadowSystem>());
     systems.AddSystem(std::make_unique<MothSystem>());
-    const ECSEngine::SpriteID particleSprite = sprites.RegisterTexture(gResourcePath + "ui/white.png", kWhiteSource);
-    systems.AddSystem(std::make_unique<ParticleSystem>(particleSprite));
+    systems.AddSystem(std::make_unique<ParticleSystem>(white));
     systems.AddSystem(std::make_unique<ECSEngine::ScoreSystem<COMPONENTS>>());
+    systems.AddSystem(std::make_unique<HudSystem>(oilFill));
     systems.AddSystem(std::make_unique<ECSEngine::CameraSystem<COMPONENTS>>());
     systems.AddSystem(std::make_unique<AnimationSystem>());
     systems.AddSystem(std::make_unique<LightSystem>());
