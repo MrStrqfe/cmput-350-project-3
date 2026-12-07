@@ -209,6 +209,11 @@ void AddMothSwarm(EngineViewT& engine, Scene& scene, ECSEngine::Point2D center, 
         const ECSEngine::EntityID id = AddSprite(scene, anim.clips[kAnimIdle][0], at, 24.0f, 24.0f, kLayerWorld);
         entities.GetComponent<ECSEngine::SpriteComponent>(id).tint = kMothTint;
         entities.AddComponent(id, ECSEngine::MovementComponent{{speed(rng), speed(rng)}});
+        ECSEngine::CollisionComponent box{};
+        box.tilesOnly = 1;
+        box.collisionBox = {{4.0f, 4.0f}, 16.0f, 16.0f};  // inside the 24x24 sprite
+        box.previousCollisionBox = {{at.x + 4.0f, at.y + 4.0f}, 16.0f, 16.0f};  // world space
+        entities.AddComponent(id, box);
         AnimationComponent flap = anim;
         flap.frame = static_cast<std::size_t>(startFrame(rng));
         entities.AddComponent(id, flap);
@@ -299,7 +304,7 @@ std::shared_ptr<Scene> MakeGameplayScene(EngineViewT& engine) {
                 AddShadow(engine, *scene, marker.loc, dissolve);
                 break;
             case 'M':
-                AddMothSwarm(engine, *scene, marker.loc, 50, mothRng);
+                AddMothSwarm(engine, *scene, marker.loc, 30, mothRng);
                 break;
             default:
                 break;

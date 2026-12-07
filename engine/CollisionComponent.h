@@ -13,6 +13,7 @@ namespace ECSEngine {
 struct CollisionComponent {
     uint8_t staticEntity : 1;   // never moves (walls, floor); others get pushed out of it
     uint8_t doesDamage : 1;     // touching it sends the player back to respawn (spikes)
+    uint8_t tilesOnly : 1;      // collides only with static boxes, never other movers (moths)
     // Set by CollisionSystem each frame: which sides are touching something solid
     uint8_t onGround : 1;
     uint8_t onCeiling : 1;

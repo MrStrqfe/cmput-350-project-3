@@ -38,6 +38,7 @@ const float kTouchEpsilon = 0.01f;  // slack for float rounding when comparing e
     Static boxes never move, so they are put into a grid once. Each moving entity
     then only checks the tiles in the grid cells it covers, not the whole map
     There are only a few moving entities, so those are checked pair by pair
+    Tiles-only movers (moths) are pushed out of static boxes but skip the pair checks
 */
 
 template <typename... Components>
@@ -56,6 +57,7 @@ public:
 
         // Sort the collision slots into moving and static ones
         mDynamic.clear();
+        mTilesOnly.clear();
         size_t staticCount = 0;
         for (size_t i = 0; i < collisions.mStorage.size(); ++i) {
             if (!collisions.mValid[i]) {
@@ -69,6 +71,9 @@ public:
             if (collisions.mStorage[i].staticEntity) {
                 ++staticCount;
             }
+            else if (collisions.mStorage[i].tilesOnly) {
+                mTilesOnly.push_back(i);
+            }
             else {
                 mDynamic.push_back(i);
             }
@@ -81,6 +86,9 @@ public:
 
         CameraShake* shake = FindFirst<CameraShake>(entities);
         for (size_t slot : mDynamic) {
+            ResolveAgainstStatic(engine, scene, slot, shake);
+        }
+        for (size_t slot : mTilesOnly) {
             ResolveAgainstStatic(engine, scene, slot, shake);
         }
         ResolveDynamicPairs(engine, scene);
@@ -374,6 +382,7 @@ private:
     std::unordered_map<int64_t, std::vector<StaticBox>> mGrid;  // static boxes by grid cell
     size_t mGridStaticCount = 0;                                // static boxes in mGrid, to notice when a map is loaded
     std::vector<size_t> mDynamic;                               // collision slots of moving entities, refilled each frame
+    std::vector<size_t> mTilesOnly;                             // collision slots of movers that only hit tiles (moths)
     std::vector<bool> mCollected;                               // per mDynamic entry: star already collected this frame
     std::vector<EntityID> mToRemove;                            // stars to remove at the end of the frame
 };
