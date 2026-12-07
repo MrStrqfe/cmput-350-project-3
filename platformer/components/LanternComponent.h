@@ -7,7 +7,7 @@ struct LanternComponent {
     float oil = 100.0f;
     float maxOil = 100.0f;
     float drainPerFrame = 100.0f / (45 * 60);   // a full tank lasts 45 s
-    float minRadius = 90.0f;                    // world units
-    float maxRadius = 260.0f;
+    float minRadius = 140.0f;                   // world units
+    float maxRadius = 380.0f;
     int flareFrames = 0;                        // frames of flare left, 0 = not flaring             
 };

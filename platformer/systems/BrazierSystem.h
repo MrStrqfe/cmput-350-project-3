@@ -46,7 +46,7 @@ public:
     }
 
 private:
-    static constexpr float kLightRadius = 220.0f;
+    static constexpr float kLightRadius = 300.0f;
     static constexpr float kFlicker = 0.05f;
 
     void Light(EngineViewT* engine, ECSEngine::EntityManager<COMPONENTS>& entities,

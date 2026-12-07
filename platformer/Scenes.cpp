@@ -350,8 +350,8 @@ std::shared_ptr<Scene> MakeGameplayScene(EngineViewT& engine) {
     ECSEngine::CameraComponent camera{};
     camera.position = {playerStart.x, playerStart.y};
     camera.worldUnitsPerPixel = kWorldHeight / h;
-    camera.hardExclusion = {{0.1f * w, 0.0f}, 0.8f * w, h};
-    camera.softExclusion = {{0.3f * w, 0.0f}, 0.4f * w, h};
+    camera.hardExclusion = {{0.4f * w, 0.0f}, 0.2f * w, h};   // player stays between 40% and 60%
+    camera.softExclusion = {{0.45f * w, 0.0f}, 0.1f * w, h};  // camera starts easing past 45% / 55%
     camera.speed = 0.05f;
     camera.followY = true;
     camera.hardExclusionY = {{0.0f, 0.1f * h}, w, 0.8f * h};

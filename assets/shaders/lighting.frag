@@ -23,7 +23,7 @@ void main() {
         }
         vec4 light = lights[i];
         float radius = light.z * (1.0 + light.w * sin(time * 9.0 + float(i) * 1.7));
-        bright = max(bright, smoothstep(radius, 0.35 * radius, distance(gl_FragCoord.xy, light.xy)));
+        bright = max(bright, smoothstep(radius, 0.5 * radius, distance(gl_FragCoord.xy, light.xy)));
     }
 
     // Dim light is orange, full light keeps the sprite's own colours.
