@@ -5,6 +5,11 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux"
     include(${CMAKE_SOURCE_DIR}/cmake/ImportSFML.cmake)
 else()
     include(FetchContent)
+    # macOS: SFML asks CoreAudio for a 64-frame buffer, which every app on the Mac then
+    # shares, so Music and other apps crackle. Ask for 512 frames (the macOS default) instead
+    if(APPLE)
+        set(SFML_PATCH PATCH_COMMAND sed -i.bak "s/periodSizeInFrames = 64/periodSizeInFrames = 512/" src/SFML/Audio/AudioDevice.cpp)
+    endif()
     FetchContent_Declare(
         SFML
         GIT_REPOSITORY https://github.com/SFML/SFML.git
@@ -12,6 +17,7 @@ else()
         GIT_SHALLOW ON
         EXCLUDE_FROM_ALL
         SYSTEM
+        ${SFML_PATCH}
     )
     set(SFML_USE_SYSTEM_DEPS OFF)
     FetchContent_MakeAvailable(SFML)
