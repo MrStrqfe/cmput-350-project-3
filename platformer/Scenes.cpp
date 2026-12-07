@@ -44,6 +44,7 @@ const ECSEngine::Rect kTitleSource{{0.f, 0.f}, 800.f, 140.f};
 const ECSEngine::Rect kPromptsSource{{0.f, 0.f}, 600.f, 100.f};
 const ECSEngine::Rect kPausedSource{{0.f, 0.f}, 600.f, 160.f};
 const ECSEngine::Rect kVictorySource{{0.f, 0.f}, 640.f, 330.f};
+const ECSEngine::Rect kKeySource{{0.f, 0.f}, 96.f, 96.f};     // ui/key_e.png and key_f.png
 
 // Where victory.png leaves room for its two numbers (relative to the image).
 const float kVictoryDigitsX = 420.f;
@@ -153,6 +154,12 @@ void AddOilDrop(EngineViewT& engine, Scene& scene, ECSEngine::Point2D at, sf::Sh
     const ECSEngine::EntityID id = AddSprite(scene, sprite, at, 48.0f, 48.0f, kLayerWorld);
     scene.GetEntityManager().GetComponent<ECSEngine::SpriteComponent>(id).shader = lighting;
     scene.GetEntityManager().AddComponent(id, PickupComponent());
+}
+
+// A key prompt (e.g. "ui/key_e.png") in the world, unshaded so it glows in the dark
+void AddKeyPrompt(EngineViewT& engine, Scene& scene, ECSEngine::Point2D at, const std::string& file) {
+    const ECSEngine::SpriteID sprite = engine.GetSpriteManager().RegisterTexture(gResourcePath + file, kKeySource);
+    AddSprite(scene, sprite, {at.x + 8.0f, at.y + 8.0f}, 48.0f, 48.0f, kLayerWorld);
 }
 
 // An unlit torch of the given size. Not shaded, so it can be seen in the dark
@@ -283,7 +290,7 @@ std::shared_ptr<Scene> MakeGameplayScene(EngineViewT& engine) {
     LoadMap(engine, *scene, gResourcePath, "stalactites.map", kLayerStalactites, "", lighting, {40, 40, 52});
     LoadMap(engine, *scene, gResourcePath, "near_rocks.map", kLayerNearRocks, "", lighting, {62, 58, 68});
     LoadMap(engine, *scene, gResourcePath, "foreground.map", kLayerForeground, "", lighting, {70, 60, 75, 170});
-    const std::vector<MapMarker> markers{LoadMap(engine, *scene, gResourcePath, "cave.map", kLayerWorld, "POBGDM", lighting)};
+    const std::vector<MapMarker> markers{LoadMap(engine, *scene, gResourcePath, "cave.map", kLayerWorld, "POBGDMef", lighting)};
 
     std::mt19937 mothRng(12);  // fixed seed, so the swarms start the same every run
     for (const MapMarker& marker : markers) {
@@ -310,6 +317,12 @@ std::shared_ptr<Scene> MakeGameplayScene(EngineViewT& engine) {
                 break;
             case 'M':
                 AddMothSwarm(engine, *scene, marker.loc, 22, mothRng);
+                break;
+            case 'e':
+                AddKeyPrompt(engine, *scene, marker.loc, "ui/key_e.png");
+                break;
+            case 'f':
+                AddKeyPrompt(engine, *scene, marker.loc, "ui/key_f.png");
                 break;
             default:
                 break;
