@@ -21,4 +21,4 @@ inline const ECSEngine::Rect kStarSource{{640.0f, 320.0f}, 64.0f, 64.0f};
 // Throws if the file is missing or broken
 std::vector<MapMarker> LoadMap(EngineViewT& engine, Scene& scene, const std::string& path, 
                                 const std::string& file, int layer, const std::string& markerSymbols,
-                                sf::Shader* shader = nullptr);
+                                sf::Shader* shader = nullptr, sf::Color tint = sf::Color::White);

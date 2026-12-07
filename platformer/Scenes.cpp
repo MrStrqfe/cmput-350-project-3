@@ -279,6 +279,10 @@ std::shared_ptr<Scene> MakeGameplayScene(EngineViewT& engine) {
     sf::Shader* lighting = shaders.GetShader("lighting");
 
     ECSEngine::Point2D playerStart{832.0f, 496.0f};
+    LoadMap(engine, *scene, gResourcePath, "far_wall.map", kLayerFarWall, "", lighting, {38, 42, 60});
+    LoadMap(engine, *scene, gResourcePath, "stalactites.map", kLayerStalactites, "", lighting, {62, 68, 92});
+    LoadMap(engine, *scene, gResourcePath, "near_rocks.map", kLayerNearRocks, "", lighting, {95, 102, 130});
+    LoadMap(engine, *scene, gResourcePath, "foreground.map", kLayerForeground, "", lighting, {24, 26, 36});
     const std::vector<MapMarker> markers{LoadMap(engine, *scene, gResourcePath, "cave.map", kLayerWorld, "POBGDM", lighting)};
 
     std::mt19937 mothRng(12);  // fixed seed, so the swarms start the same every run
