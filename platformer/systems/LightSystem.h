@@ -53,6 +53,12 @@ public:
         auto& entities = scene->GetEntityManager();
         auto& windowManager = scene->GetWindowManager();
 
+        // Testing: B switches full bright on and off
+        const ECSEngine::InputComponent* input = FindInput(*scene);
+        if (input && JustPressed(*input, kKeyFullBright)) {
+            mFullBright = !mFullBright;
+        }
+
         CollectLights(entities, mLights);
         NearestLights(mLights, windowManager.GetWorldCenter());
 
@@ -68,7 +74,7 @@ public:
             shader->setUniformArray("lights", mUniforms.data(), mLights.size());
         }
         shader->setUniform("lightCount", static_cast<int>(mLights.size()));
-        shader->setUniform("ambient", kAmbient);
+        shader->setUniform("ambient", mFullBright ? 1.0f : kAmbient);
         shader->setUniform("time", static_cast<float>(++mFrame) / ECSEngine::kFramesPerSecond);
         shader->setUniform("oil", OilLeft(entities));
         return ECSEngine::kContinue;
@@ -91,5 +97,6 @@ private:
     std::vector<LightSample> mLights;   // kept between frames to reuse memory
     std::array<sf::Glsl::Vec4, kMaxLights> mUniforms{};
     unsigned int mFrame = 0;            // drives the flicker
+    bool mFullBright = false;           // testing: abient 1 lights everything
 
 };

@@ -64,6 +64,7 @@ inline constexpr unsigned int kKeyBack = ECSEngine::Key::Escape;
 inline constexpr unsigned int kKeyConfirm = ECSEngine::Key::Enter;
 inline constexpr unsigned int kKeyQuit = ECSEngine::Key::Q;
 inline constexpr unsigned int kKeyTimings = ECSEngine::Key::T;  // print moth search timings
+inline constexpr unsigned int kKeyFullBright = ECSEngine::Key::B;
 
 // True only on the frame 'key' goes down, not while it is held
 inline bool JustPressed(const ECSEngine::InputComponent& input, unsigned int key) {
