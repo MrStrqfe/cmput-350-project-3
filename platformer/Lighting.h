@@ -52,10 +52,11 @@ inline bool TryFlare(LanternComponent& lantern) {
 }
 
 // Out of oil: back to the respawn point, stopped, with some oil so it doesn't happen the next frame
-inline void RespawnLantern(LanternComponent& lantern, ECSEngine::Point2D& loc, ECSEngine::Point2D& velocity, const ECSEngine::RespawnComponent& respawn) {
+inline void RespawnLantern(LanternComponent& lantern, ECSEngine::Point2D& loc, ECSEngine::Point2D& velocity, ECSEngine::RespawnComponent& respawn) {
     lantern.oil = kRespawnOil * lantern.maxOil;
     lantern.flareFrames = 0;
     loc = respawn.loc;
+    ++respawn.uses;
     velocity = {0.0f, 0.0f};
 }
 

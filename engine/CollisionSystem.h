@@ -220,7 +220,9 @@ private:
                         }
 
                         if (solid.doesDamage && entities.template HasComponent<RespawnComponent>(owner)) {
-                            loc = entities.template GetComponent<RespawnComponent>(owner).loc;
+                            RespawnComponent& respawn = entities.template GetComponent<RespawnComponent>(owner);
+                            loc = respawn.loc;
+                            ++respawn.uses;
                             vel = {0.0f, 0.0f};
                             engine->GetSoundManager().GetSound("hurt").play();
                             return;
