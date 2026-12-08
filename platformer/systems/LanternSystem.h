@@ -1,7 +1,11 @@
 #pragma once
 
+#include <vector>
+
 #include "../Game.h"
+#include "../Interact.h"
 #include "../Lighting.h"
+#include "../Particles.h"
 #include "InputComponent.h"
 #include "LocationComponent.h"
 #include "MovementComponent.h"
@@ -18,8 +22,9 @@ public:
         return name;
     }
 
-    ECSEngine::tSystemReturn Run(EngineViewT*, Scene* scene) override {
+    ECSEngine::tSystemReturn Run(EngineViewT* engine, Scene* scene) override {
         auto& entities = scene->GetEntityManager();
+        mFlares.clear();
         auto& lanterns = entities.GetComponentStorage<LanternComponent>();
         for (std::size_t i = 0; i < lanterns.mStorage.size(); ++i) {
             if (!lanterns.mValid[i]) {
@@ -31,7 +36,9 @@ public:
             DrainOil(lantern);
             if (entities.HasComponent<ECSEngine::InputComponent>(id) &&
                 JustPressed(entities.GetComponent<ECSEngine::InputComponent>(id), kKeyFlare)) {    
-                TryFlare(lantern);
+                if (TryFlare(lantern)) {
+                    mFlares.push_back(id);   // burst after the loop: it creates entities
+                }
             }
 
             if (lantern.oil <= 0.0f && entities.HasComponent<ECSEngine::LocationComponent>(id) &&
@@ -46,6 +53,13 @@ public:
                 entities.GetComponent<LightComponent>(id).radius = LanternRadius(lantern);
             }
         }
+        for (ECSEngine::EntityID id : mFlares) {
+            RequestBurst(entities, SpriteCenter(entities, id), kFlarePopBurst);
+            engine->GetSoundManager().GetSound("flare").play();
+        }
         return ECSEngine::kContinue;
     }
+
+private:
+    std::vector<ECSEngine::EntityID> mFlares;   // lanterns that flared this frame
 };

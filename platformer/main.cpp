@@ -21,6 +21,7 @@ int main(int argc, char* argv[]) {
     sounds.RegisterSound(gResourcePath + "laserLarge_000.ogg", "dash");
     sounds.RegisterSound(gResourcePath + "error_008.ogg", "hurt");
     sounds.RegisterSound(gResourcePath + "footstep_grass_003.ogg", "land");
+    sounds.RegisterSound(gResourcePath + "sfx_jump-high.ogg", "flare");
 
     engine.AddScene(MakeMenuScene(engine));
     engine.Run();

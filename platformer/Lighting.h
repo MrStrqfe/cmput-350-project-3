@@ -15,6 +15,7 @@
 inline constexpr float kFlareCost = 15.0f;
 inline constexpr int kFlareFrames = 60;
 inline constexpr float kFlareScale = 1.8f;
+inline constexpr int kFlareFadeFrames = 15;     // the last frames of a flare shrink back smoothly
 inline constexpr float kRespawnOil = 0.6;       // fraction of maxOil after running out
 inline constexpr std::size_t kMaxLights = 16;   // must match lights[] in lighting.frag
 
@@ -29,7 +30,12 @@ struct LightSample {
 inline float LanternRadius(const LanternComponent& lantern) {
     const float fuel = std::clamp(lantern.oil / lantern.maxOil, 0.0f, 1.0f);
     const float radius = lantern.minRadius + (lantern.maxRadius - lantern.minRadius) * fuel;
-    return lantern.flareFrames > 0 ? radius * kFlareScale : radius;
+    if (lantern.flareFrames <= 0) {
+        return radius;
+    }
+    // Full size until the last kFlareFadeFrames, then back down to normal
+    const float fade = std::min(1.0f, static_cast<float>(lantern.flareFrames) / kFlareFadeFrames);
+    return radius * (1.0f + (kFlareScale - 1.0f) * fade);
 }
 
 // One frame of burning: oil goes down (never below 0) and any flare counts down
