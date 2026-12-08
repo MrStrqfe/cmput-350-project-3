@@ -10,7 +10,7 @@ Game Summary
 Goal: light braziers, reach and light the Beacon
 Lose condition: oil runs out or you hit spikes, which sends you back to the last brazier
 Level: three zones, roughly 5 minutes, teaching E (light) and F (flare), then a parkour/final area
-Controls: Same movement as Project 2, but added Keybinds E (Light), F (Flare), Esc and Q (Menu)
+Controls: A/D or arrows move, Space/W jump, C/Shift dash, E light, F flare, Esc pause (Q on pause quits to menu)
 End: the victory screen shows your time and braziers lit
 
 Required Features
@@ -42,9 +42,9 @@ Lantern:
 
 Light:
 - LightSystem sends the 16 lights nearest the camera (lantern, lit braziers, Beacon) to lighting.frag, which lights the cave around them and leaves everything else nearly black
-- Every pixel which isn't lit is multiplied by 0.08 to make it darker
+- Unlit areas stay at 8% brightness (ambient), so the cave is nearly black.
 - If multiple light sources are affecting the same pixel, the brightest light source wins
-- Radius of light varies over time
+- Lights flicker slightly, and the lantern's radius shrinks as oil drains.
 
 Brazier:
 - Pressing E on an unlit brazier lights it
@@ -85,11 +85,23 @@ Victory:
 Camera's y Follow:
 - If followY is set to true, CameraSystem eases the camera vertically
 
+Resource lifetimes
+- Scenes are shared_ptr: a popped scene lives until its frame finishes
+- Systems are unique_ptr: owned by their scene's SystemManager
+- Component references go stale after CreateEntity, AddComponent or RemoveEntity
+- Shaders, sprites, and sounds live as their manager
+
 Bonus:
 1.
 - Used Reynolds flocking for the moths;
 - a quadtree for neighbour search, with the T key comparing it against the naive search;
-- the two shaders.
+- lighting.frag blends up to 16 lights per pixel
+- dissolve.frag burns shadows away with noise and glowing edges.
+2.
+- Each scene has its own window manager, with its own camera, coordinate system and transforms.
+- Menu, pause and victory uses a fixed 1024x576 view that scales to fit any window size.
+- Gameplay uses a world camera that follows the player.
+- Pause and victory draw on top of the frozen game, and each scene keeps its own coordinates.
 
 Contributions
 Jensen:
@@ -99,6 +111,7 @@ Jensen:
 - particles
 - moths (flocking and quadtree), HUD
 - level design, flare effects
+- ShaderManager, shadows and dissolve shaders
 John
 - Camera y-follow
 - the parallax maps and loading them
@@ -109,11 +122,12 @@ John
 AI and Outside Resources
 AI: 
 - We used AI to help design the right components and systems needed for our game.
+- AI was used to help design the cave.map file to have more complexity to them.
 - Used AI to debug a MAC audio issue
-- ui folder (key_e.png, key_f.png, paused.png, prompts.png, tile.png, victory.png, and white.png) 
+- ui folder (key_e.png, key_f.png, paused.png, prompts.png, title.png, victory.png, and white.png) 
 were generated using AI as assets for this game
 Assets
-- All assets with exception of the UI were used from the spritesheet from Project 2.
+- All assets with exception of the UI were used from the spritesheet from Kenney assets (Project 2).
 
 
 
