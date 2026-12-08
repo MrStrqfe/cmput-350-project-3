@@ -3,7 +3,7 @@ Team: Jensen Lee, John Gallardo
 About: A cave platformer where your lantern's oil is your clock
 
 Building and Running
-1. Run cmake --build build
+1. Run cmake --preset debug then cmake --build build
 2. then cd build && ./platformer/platformer
 
 Game Summary
@@ -17,52 +17,83 @@ Required Features
 3+ Scenes: Menu, Gameplay, Pause, and Victory (Scenes.cpp)
 2+ Shaders on a subset of objects: lighting.frag (the world), dissolve.frag (shadows only)
 3+ parallax layers: 5 layers: far wall 0.15, stalactites 0.4, near rocks 0.7, level 1.0, foreground 1.25
-Animated sprites: AnimationComponent / AnimationSystem; the player picks idel, walk, jump or fall from movement
+Animated sprites: AnimationComponent / AnimationSystem; the player picks idle, walk, jump or fall from movement
 Particles: ParticleSystem, RequestBurst, capped at 400 particles at once.
-5 minutes of gameplay: <insert youtube url or something>
+5 minutes of gameplay: https://drive.google.com/file/d/15i-4iIyKsvVS9tlbfFs9Y_hbwgpn-ci7/view?usp=sharing
 
 Engine implementation notes
 Scenes:
 - each scene has its own entity, system, and window managers;
 - the API is AddScene and PopScene;
-- overlay scenes (pause, vectory) draw the frozen scene beneath them
+- overlay scenes (pause) draw the frozen scene beneath them
 - systems push and pop scenes through the engine view
 
 SystemManager: systems run in the order they're added. The System::Run(engine, scene) interface.
 ShaderManager: RegisterShader / GetShader
 SpriteManager: packs every registered texture into one sprite spritesheet
 SpriteSystem: layers, parallax by layer factor, a shader per sprite, batched into vertex arrays, one draw per shader
-Resource lifetimes: 
 Memory: shared_ptr scenes and unique_ptr systems
 
 Gameplay Systems
-Lantern:
+Lantern: 
+- The player's oil drains every frame (a full tank lasts 45 seconds), and sets the light's radius.
+- F spends 15 oil on a 1 second flare that enlarges the radius by 1.8x
+- Running out of oil sends you back to the last brazier (or the starting point if none were activated)
+
 Light:
+- LightSystem sends the 16 lights nearest the camera (lantern, lit braziers, Beacon) to lighting.frag, which lights the cave around them and leaves everything else nearly black
+- Every pixel which isn't lit is multiplied by 0.08 to make it darker
+- If multiple light sources are affecting the same pixel, the brightest light source wins
+- Radius of light varies over time
+
 Brazier:
+- Pressing E on an unlit brazier lights it
+- Lighting a brazier increases your score by 1, refills your oil, and functions as your latest checkpoint
+
 Pickup:
+- Touching an oil drop adds 25 oil and hides it until the player dies
+- Every drop comes back if the player dies
+
 Shadow:
+- Drifts through rock towards you
+- Touching one steals 30 oil
+- Light slows them and burns them away
+- In the dark they slowly heal
+
 Moth:
+- Swarms of 22 moths flock towards the nearest light or back home if there is none
+
 Particle:
+- Systems call RequestBurst and ParticleSystem spawns, ages, fades and removes the particles (400 at once max)
+
 HUD:
+- HudSystem draws an oil bar under the brazier count in the top-left, shrinking with oil amount and turning red if under 25%
+
 Goal:
+- Pressing E at the Beacon lights it, and a few seconds later the gameplay scene is replaced by the victory scene
+
 Menu:
+- Enter starts the game and Esc quits
+
 Pause:
+- Esc opens the pause screen, pressing Esc or Enter resumes and Q goes back to the menu while in the pause screen
+
 Victory:
+- Shows time taken and numbers of braziers lit
+- Pressing Enter or Esc returns to the menu
+
 Camera's y Follow:
+- If followY is set to true, CameraSystem eases the camera vertically
 
 Bonus:
 1.
-- Used Reynoids flocking for the moths;
+- Used Reynolds flocking for the moths;
 - a quadtree for neighbour search, with the T key comparing it against the naive search;
 - the two shaders.
 
-2. 
-- Each scene's WindowManager owns its own view, so check how far this goes toward "full views"
-before claiming it
-
 Contributions
 Jensen:
-- scenes and overlways, the spritesheet, the batched SpriteSystem with parallax.
+- scenes and overlays, the spritesheet, the batched SpriteSystem with parallax.
 - animation
 - lantern and lighting, oil pickups, braziers, and Beacon
 - particles
@@ -80,9 +111,9 @@ AI:
 - We used AI to help design the right components and systems needed for our game.
 - Used AI to debug a MAC audio issue
 - ui folder (key_e.png, key_f.png, paused.png, prompts.png, tile.png, victory.png, and white.png) 
-were generate using AI as assets for this game
+were generated using AI as assets for this game
 Assets
-- All assets with expection to the UI were used from the spritesheet from Project 2.
+- All assets with exception of the UI were used from the spritesheet from Project 2.
 
 
 
