@@ -1,0 +1,88 @@
+CMPUT 350 Project 3: Lightkeeper
+Team: Jensen Lee, John Gallardo
+About: A cave platformer where your lantern's oil is your clock
+
+Building and Running
+1. Run cmake --build build
+2. then cd build && ./platformer/platformer
+
+Game Summary
+Goal: light braziers, reach and light the Beacon
+Lose condition: oil runs out or you hit spikes, which sends you back to the last brazier
+Level: three zones, roughly 5 minutes, teaching E (light) and F (flare), then a parkour/final area
+Controls: Same movement as Project 2, but added Keybinds E (Light), F (Flare), Esc and Q (Menu)
+End: the victory screen shows your time and braziers lit
+
+Required Features
+3+ Scenes: Menu, Gameplay, Pause, and Victory (Scenes.cpp)
+2+ Shaders on a subset of objects: lighting.frag (the world), dissolve.frag (shadows only)
+3+ parallax layers: 5 layers: far wall 0.15, stalactites 0.4, near rocks 0.7, level 1.0, foreground 1.25
+Animated sprites: AnimationComponent / AnimationSystem; the player picks idel, walk, jump or fall from movement
+Particles: ParticleSystem, RequestBurst, capped at 400 particles at once.
+5 minutes of gameplay: <insert youtube url or something>
+
+Engine implementation notes
+Scenes:
+- each scene has its own entity, system, and window managers;
+- the API is AddScene and PopScene;
+- overlay scenes (pause, vectory) draw the frozen scene beneath them
+- systems push and pop scenes through the engine view
+
+SystemManager: systems run in the order they're added. The System::Run(engine, scene) interface.
+ShaderManager: RegisterShader / GetShader
+SpriteManager: packs every registered texture into one sprite spritesheet
+SpriteSystem: layers, parallax by layer factor, a shader per sprite, batched into vertex arrays, one draw per shader
+Resource lifetimes: 
+Memory: shared_ptr scenes and unique_ptr systems
+
+Gameplay Systems
+Lantern:
+Light:
+Brazier:
+Pickup:
+Shadow:
+Moth:
+Particle:
+HUD:
+Goal:
+Menu:
+Pause:
+Victory:
+Camera's y Follow:
+
+Bonus:
+1.
+- Used Reynoids flocking for the moths;
+- a quadtree for neighbour search, with the T key comparing it against the naive search;
+- the two shaders.
+
+2. 
+- Each scene's WindowManager owns its own view, so check how far this goes toward "full views"
+before claiming it
+
+Contributions
+Jensen:
+- scenes and overlways, the spritesheet, the batched SpriteSystem with parallax.
+- animation
+- lantern and lighting, oil pickups, braziers, and Beacon
+- particles
+- moths (flocking and quadtree), HUD
+- level design, flare effects
+John
+- Camera y-follow
+- the parallax maps and loading them
+- background colour
+- updating the scenes for the cave map
+- ShaderManager, shadows and dissolve shaders
+
+AI and Outside Resources
+AI: 
+- We used AI to help design the right components and systems needed for our game.
+- Used AI to debug a MAC audio issue
+- ui folder (key_e.png, key_f.png, paused.png, prompts.png, tile.png, victory.png, and white.png) 
+were generate using AI as assets for this game
+Assets
+- All assets with expection to the UI were used from the spritesheet from Project 2.
+
+
+
